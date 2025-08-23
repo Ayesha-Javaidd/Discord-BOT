@@ -1,5 +1,3 @@
-
-
 import os
 import asyncio
 from fastapi import FastAPI, Depends, HTTPException, status
@@ -12,8 +10,6 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from bot import bot, fetch_configs_from_db, daily_task_for_config, CONFIGS
 
 load_dotenv()
-
-
 
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN")
 API_KEY = os.getenv("API_KEY")
@@ -38,10 +34,14 @@ app.include_router(responses.router, prefix="/responses", tags=["Responses"], de
 def root():
     return {"status": "ok"}
 
-# ==================== Scheduler & Discord bot ====================
+
+
 scheduler = AsyncIOScheduler(timezone="Asia/Karachi")
 
 def schedule_all_checkins():
+  
+    scheduler.remove_all_jobs()
+
     for cfg in CONFIGS:
         scheduler.add_job(
             daily_task_for_config,
@@ -49,9 +49,13 @@ def schedule_all_checkins():
             hour=cfg["schedule_time_hour"],
             minute=cfg["schedule_time_min"],
             args=[cfg],
-            id=f"daily_task_{cfg['name']}"
+            id=f"daily_task_{cfg['name']}",
+            replace_existing=True  # 👈 ensures no conflicts
         )
-    scheduler.start()
+
+    if not scheduler.running:
+        scheduler.start()
+
 
 @app.on_event("startup")
 async def startup_event():
@@ -64,3 +68,5 @@ async def startup_event():
     if not token:
         raise RuntimeError("DISCORD_BOT_TOKEN not set!")
     asyncio.create_task(bot.start(token))
+
+    

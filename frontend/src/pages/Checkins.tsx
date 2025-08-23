@@ -224,6 +224,11 @@ export const Checkins = () => {
                       {new Date(checkin.created_at).toLocaleDateString()}
                     </span>
                   </div>
+                  {/* inside CardContent of each checkin card */}
+                  <div className="flex items-center text-sm text-muted-foreground">
+                    <Users className="w-4 h-4 mr-2" />
+                    <span>{(checkin as any).users?.length || 0} users</span>
+                  </div>
                 </div>
               </CardContent>
             </Card>

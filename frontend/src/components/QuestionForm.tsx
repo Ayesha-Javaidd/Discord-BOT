@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { api, Question } from '@/lib/api';
-import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, Save, X } from 'lucide-react';
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { api, Question } from "@/lib/api";
+import { useToast } from "@/hooks/use-toast";
+import { ArrowLeft, Save, X } from "lucide-react";
 
 interface QuestionFormProps {
   checkinId: number;
@@ -14,9 +14,14 @@ interface QuestionFormProps {
   onSuccess: () => void;
 }
 
-export const QuestionForm = ({ checkinId, question, onCancel, onSuccess }: QuestionFormProps) => {
+export const QuestionForm = ({
+  checkinId,
+  question,
+  onCancel,
+  onSuccess,
+}: QuestionFormProps) => {
   const [formData, setFormData] = useState({
-    question_text: '',
+    question_text: "",
     order: 1,
   });
   const [isLoading, setIsLoading] = useState(false);
@@ -33,12 +38,12 @@ export const QuestionForm = ({ checkinId, question, onCancel, onSuccess }: Quest
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.question_text.trim()) {
       toast({
-        title: 'Error',
-        description: 'Please enter a question',
-        variant: 'destructive',
+        title: "Error",
+        description: "Please enter a question",
+        variant: "destructive",
       });
       return;
     }
@@ -46,28 +51,30 @@ export const QuestionForm = ({ checkinId, question, onCancel, onSuccess }: Quest
     try {
       setIsLoading(true);
       let response;
-      
+
       if (question) {
         response = await api.updateQuestion(question.id, formData);
       } else {
         response = await api.createQuestion(checkinId, formData);
       }
-      
+
       if (response.error) {
         throw new Error(response.error);
       }
-      
+
       toast({
-        title: 'Success',
-        description: `Question ${question ? 'updated' : 'created'} successfully`,
+        title: "Success",
+        description: `Question ${
+          question ? "updated" : "created"
+        } successfully`,
       });
-      
+
       onSuccess();
     } catch (error) {
       toast({
-        title: 'Error',
-        description: `Failed to ${question ? 'update' : 'create'} question`,
-        variant: 'destructive',
+        title: "Error",
+        description: `Failed to ${question ? "update" : "create"} question`,
+        variant: "destructive",
       });
     } finally {
       setIsLoading(false);
@@ -76,9 +83,9 @@ export const QuestionForm = ({ checkinId, question, onCancel, onSuccess }: Quest
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: name === 'order' ? parseInt(value) || 1 : value,
+      [name]: name === "order" ? parseInt(value) || 1 : value,
     }));
   };
 
@@ -97,10 +104,12 @@ export const QuestionForm = ({ checkinId, question, onCancel, onSuccess }: Quest
         </Button>
         <div>
           <h1 className="text-3xl font-bold text-foreground">
-            {question ? 'Edit Question' : 'Add Question'}
+            {question ? "Edit Question" : "Add Question"}
           </h1>
           <p className="text-muted-foreground mt-2">
-            {question ? 'Update the question details' : 'Create a new question for the check-in'}
+            {question
+              ? "Update the question details"
+              : "Create a new question for the check-in"}
           </p>
         </div>
       </div>
@@ -126,7 +135,7 @@ export const QuestionForm = ({ checkinId, question, onCancel, onSuccess }: Quest
                 disabled={isLoading}
               />
             </div>
-            
+
             <div className="space-y-2">
               <Label htmlFor="order" className="text-sm font-medium">
                 Order
@@ -145,7 +154,7 @@ export const QuestionForm = ({ checkinId, question, onCancel, onSuccess }: Quest
                 The order in which this question appears in the check-in
               </p>
             </div>
-            
+
             <div className="flex items-center space-x-3 pt-6">
               <Button
                 type="submit"
@@ -153,7 +162,11 @@ export const QuestionForm = ({ checkinId, question, onCancel, onSuccess }: Quest
                 disabled={isLoading}
               >
                 <Save className="w-4 h-4 mr-2" />
-                {isLoading ? 'Saving...' : question ? 'Update Question' : 'Add Question'}
+                {isLoading
+                  ? "Saving..."
+                  : question
+                  ? "Update Question"
+                  : "Add Question"}
               </Button>
               <Button
                 type="button"

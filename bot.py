@@ -8,7 +8,7 @@ from typing import Dict, List
 import os
 from dotenv import load_dotenv
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from backend import models, database 
 
 load_dotenv()
@@ -36,22 +36,28 @@ def fetch_configs_from_db():
         configs = []
         checkins = db.query(models.Checkin).all()
         all_users = db.query(models.User).all()
-        all_discord_ids = [u.discord_id for u in all_users]
 
         for c in checkins:
-            # Questions
+            # Questions ordered
             questions = [q.question_text for q in db.query(models.Question)
                          .filter(models.Question.checkin_id == c.id)
-                         .order_by(models.Question.order).all()]
+                         .order_by(models.Question.order)
+                         .all()]
 
-            # Users
-            cu_list = db.query(models.CheckinUser).filter_by(checkin_id=c.id).all()
-            user_ids = [cu.user_id for cu in cu_list]
-            users = [u.discord_id for u in db.query(models.User).filter(models.User.id.in_(user_ids)).all()]
+            # Fetch CheckinUsers with nested User
+            cu_list = db.query(models.CheckinUser).options(
+                joinedload(models.CheckinUser.user)
+            ).filter_by(checkin_id=c.id).all()
 
-            if not users:
-                users = all_discord_ids
-                logger.warning(f"No users configured for checkin '{c.name}', using all users: {users}")
+            if not cu_list:
+                # fallback to all users
+                cu_list = [models.CheckinUser(user=u) for u in all_users]
+                logger.warning(f"No users configured for checkin '{c.name}', using all users.")
+            else:
+                logger.info(f"Will send to targeted users for checkin '{c.name}'")
+
+            # Extract discord_ids for sending messages
+            target_discord_ids = [cu.user.discord_id for cu in cu_list]
 
             schedule_hour, schedule_min = 0, 0
             if c.schedule_time:
@@ -62,18 +68,16 @@ def fetch_configs_from_db():
                 "name": c.name,
                 "schedule_time_hour": schedule_hour,
                 "schedule_time_min": schedule_min,
-                "target_users": users,
+                "target_users": target_discord_ids,
                 "questions": questions,
                 "results_channel_id": c.channel_id,
                 "timeout_minutes": 5,
-                # "guild_id": 1114153865781203086  
-                "guild_id" :1392841851094171730
+                "guild_id": 1392841851094171730
             })
 
         return configs
     finally:
         db.close()
-
 
 
 
@@ -180,6 +184,7 @@ async def post_results(clear=True):
         logger.info("Posted results to channel")
     except Exception as e:
         logger.error(f"Error posting results: {e}")
+        
 
 async def post_immediate_results(user_id):
     if not CONFIG["results_channel_id"]:
@@ -218,26 +223,23 @@ async def daily_task_for_config(cfg):
     CONFIG = cfg  # temporarily set the CONFIG for this run
     logger.info(f"Running daily scheduled task: {CONFIG['name']}")
     await post_results()
+
     guild = bot.get_guild(CONFIG["guild_id"])
     if not guild:
         logger.error(f"Could not find guild with ID {CONFIG['guild_id']}")
         return
-    tasks_list = [start_question_session(await bot.fetch_user(user_id)) for user_id in CONFIG["target_users"]]
-    await asyncio.gather(*tasks_list)
+
+    tasks_list = []
+    for user_id in CONFIG["target_users"]:
+        try:
+            user = await bot.fetch_user(user_id)
+            tasks_list.append(start_question_session(user))
+        except discord.NotFound:
+            logger.warning(f"User with ID {user_id} not found, skipping.")
+        except Exception as e:
+            logger.error(f"Error fetching user {user_id}: {e}")
+
+    if tasks_list:
+        await asyncio.gather(*tasks_list)
 
 
-
-
-# if __name__ == "__main__":
-#     TOKEN = os.getenv("DISCORD_BOT_TOKEN")
-#     if not TOKEN:
-#         print("Error: DISCORD_BOT_TOKEN environment variable not set!")
-#         exit(1)
-
-#     CONFIGS = fetch_configs_from_db()
-#     config_no = sys.argv[1] if len(sys.argv) > 1 else "1"
-#     CONFIG = CONFIGS[int(config_no) - 1] if config_no.isdigit() and 0 < int(config_no) <= len(CONFIGS) else CONFIGS[0]
-
-#     logger.info(f"Using configuration: {CONFIG['name']}")
-
-#     bot.run(TOKEN)

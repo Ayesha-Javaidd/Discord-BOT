@@ -299,24 +299,15 @@ export const CheckinDetails = ({
             </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {checkinData?.users.map((user) => (
+              {checkinData?.users.map((cu) => (
                 <div
-                  key={user.id}
-                  className="flex items-center space-x-3 p-3 bg-muted/50 rounded-lg"
+                  key={cu.id}
+                  className="flex items-center space-x-8 p-5 bg-muted/50 rounded-lg"
                 >
-                  <img
-                    src={user.avatar_url || "/placeholder-avatar.png"}
-                    alt={user.display_name}
-                    className="w-10 h-10 rounded-full"
-                  />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-foreground">
-                      {user.display_name}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      @{user.username}
-                    </p>
-                  </div>
+                  <p className="text-sm font-medium text-white">
+                    {cu.user.display_name}
+                  </p>
+                  <p className="text-xs text-white">@{cu.user.username}</p>
                 </div>
               ))}
             </div>

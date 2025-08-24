@@ -5,8 +5,8 @@ from logging.config import fileConfig
 from sqlalchemy import create_engine, pool
 from alembic import context
 from dotenv import load_dotenv
-import models
-
+from backend.database import Base, SQLALCHEMY_DATABASE_URL
+import backend.models 
 # Load .env variables
 load_dotenv()
 
@@ -15,7 +15,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 # Import database connection info
 from database import Base, SQLALCHEMY_DATABASE_URL
-import models  # Import all models so Alembic can detect them
+# import models  # Import all models so Alembic can detect them
 
 # Alembic Config
 config = context.config

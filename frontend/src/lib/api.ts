@@ -12,6 +12,7 @@ export interface Checkin {
   id: number;
   name: string;
   channel_id: string;
+  guild_id: string;
   schedule_time: string;
   post_time: string;
   created_at: string;

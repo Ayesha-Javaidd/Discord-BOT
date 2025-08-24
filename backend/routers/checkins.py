@@ -34,6 +34,7 @@ def create_checkin(checkin: schemas.CheckinCreate, db: Session = Depends(get_db)
     db_checkin = models.Checkin(
         name=checkin.name,
         channel_id=checkin.channel_id,
+        guild_id=checkin.guild_id, 
         schedule_time=checkin.schedule_time,
         post_time=checkin.post_time
     )
@@ -52,28 +53,39 @@ def create_checkin(checkin: schemas.CheckinCreate, db: Session = Depends(get_db)
         .options(joinedload(models.Checkin.users).joinedload(models.CheckinUser.user),
                  joinedload(models.Checkin.questions))\
         .filter(models.Checkin.id == db_checkin.id).first()
+
+
+
 @router.put("/{checkin_id}", response_model=schemas.Checkin)
 def update_checkin(checkin_id: int, checkin: schemas.CheckinCreate, db: Session = Depends(get_db)):
+  
     db_checkin = db.query(models.Checkin).filter(models.Checkin.id == checkin_id).first()
     if not db_checkin:
         raise HTTPException(status_code=404, detail="Checkin not found")
 
-    # Update basic fields
     db_checkin.name = checkin.name
     db_checkin.channel_id = checkin.channel_id
+    db_checkin.guild_id = checkin.guild_id
     db_checkin.schedule_time = checkin.schedule_time
     db_checkin.post_time = checkin.post_time
 
-    # Remove old users and assign new ones
-    db.query(models.CheckinUser).filter_by(checkin_id=checkin_id).delete()
+    # Remove old users
+    db.query(models.CheckinUser).filter(models.CheckinUser.checkin_id == checkin_id).delete()
+    db.flush()
+
+    # Assign new users (validate they exist)
     for user_id in checkin.user_ids:
-        cu = models.CheckinUser(user_id=user_id, checkin_id=checkin_id)
-        db.add(cu)
+        user_exists = db.query(models.User).filter(models.User.id == user_id).first()
+        if not user_exists:
+            raise HTTPException(status_code=400, detail=f"User with ID {user_id} does not exist")
+        db.add(models.CheckinUser(user_id=user_id, checkin_id=checkin_id))
+
+
 
     db.commit()
     db.refresh(db_checkin)
 
-    # Re-query with joined relationships
+    # Return the updated checkin with users and questions
     updated_checkin = db.query(models.Checkin)\
         .options(
             joinedload(models.Checkin.users).joinedload(models.CheckinUser.user),

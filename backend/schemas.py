@@ -45,6 +45,7 @@ class CheckinUser(BaseModel):
 class CheckinBase(BaseModel):
     name: str
     channel_id: str
+    guild_id: str
     schedule_time: time
     post_time: Optional[time]
 
@@ -61,10 +62,13 @@ class Checkin(CheckinBase):
 
 
 class ResponseBase(BaseModel):
-    response_text: str
-    question_id: int
+    id: int
     checkin_id: int
     user_id: int
+    question_id: int
+    response_text: str
+    response_date: datetime
+    guild_id: Optional[str] 
 
 class ResponseCreate(ResponseBase):
     pass

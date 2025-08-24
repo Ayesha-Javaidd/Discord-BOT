@@ -3,7 +3,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from sqlalchemy.orm import declarative_base
 
-from .database import Base
+from backend.database import Base
 
 
 # from .database import Base
@@ -27,6 +27,7 @@ class Checkin(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(128), nullable=False)
     channel_id = Column(String(32), nullable=False)
+    guild_id = Column(String(32), nullable=False)
     schedule_time = Column(Time, nullable=False)
     post_time = Column(Time, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -65,3 +66,4 @@ class Response(Base):
     checkin = relationship('Checkin', back_populates='responses')
     user = relationship('User', back_populates='responses')
     question = relationship('Question', back_populates='responses')
+

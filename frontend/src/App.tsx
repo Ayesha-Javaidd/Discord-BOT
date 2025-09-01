@@ -8,7 +8,7 @@ import { Layout } from "@/components/Layout";
 import { Dashboard } from "@/pages/Dashboard";
 import { Checkins } from "@/pages/Checkins";
 import { Users } from "@/pages/Users";
-import { Responses } from "@/pages/Responses";
+// import { Responses } from "@/pages/Responses";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -25,7 +25,7 @@ const App = () => (
               <Route path="/" element={<Dashboard />} />
               <Route path="/checkins" element={<Checkins />} />
               <Route path="/users" element={<Users />} />
-              <Route path="/responses" element={<Responses />} />
+              {/* <Route path="/responses" element={<Responses />} /> */}
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

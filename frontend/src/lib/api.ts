@@ -65,6 +65,17 @@ export interface CheckinFull {
   questions: Question[];
 }
 
+// // ✅ Payload for creating/updating checkins
+// export interface CheckinPayload {
+//   name: string;
+//   channel_id: string;
+//   guild_id: string;
+//   schedule_time: string;
+//   post_time?: string;
+//   user_ids: number[];
+// }
+
+
 // ✅ Payload for creating/updating checkins
 export interface CheckinPayload {
   name: string;
@@ -72,8 +83,14 @@ export interface CheckinPayload {
   guild_id: string;
   schedule_time: string;
   post_time?: string;
-  user_ids: number[];
+  users: {
+    discord_id: string;
+    username?: string;
+    display_name?: string;
+    avatar_url?: string;
+  }[];
 }
+
 
 // ✅ Discord-specific interfaces
 export interface DiscordGuild {

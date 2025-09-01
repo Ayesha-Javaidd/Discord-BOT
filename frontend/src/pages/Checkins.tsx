@@ -2,9 +2,18 @@ import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { api, Checkin } from "@/lib/api";
+import { api, Checkin, DiscordChannel, DiscordGuild } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Clock, Hash, Users, Calendar } from "lucide-react";
+import {
+  Plus,
+  Edit,
+  Trash2,
+  Clock,
+  Hash,
+  Users,
+  Calendar,
+  Server,
+} from "lucide-react";
 import { CheckinForm } from "@/components/CheckinForm";
 import { CheckinDetails } from "@/components/CheckinDetails";
 
@@ -14,22 +23,21 @@ export const Checkins = () => {
   const [selectedCheckin, setSelectedCheckin] = useState<Checkin | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editingCheckin, setEditingCheckin] = useState<Checkin | null>(null);
+  const [guilds, setGuilds] = useState<Record<string, DiscordGuild>>({});
+  const [channels, setChannels] = useState<Record<string, DiscordChannel>>({});
   const { toast } = useToast();
 
   useEffect(() => {
     localStorage.setItem("apiKey", "SDASDSADWQRGHY");
     loadCheckins();
+    loadGuilds();
   }, []);
 
   const loadCheckins = async () => {
     try {
       setIsLoading(true);
       const response = await api.getCheckins();
-
-      if (response.error) {
-        throw new Error(response.error);
-      }
-
+      if (response.error) throw new Error(response.error);
       setCheckins(response.data || []);
     } catch (error) {
       toast({
@@ -42,23 +50,33 @@ export const Checkins = () => {
     }
   };
 
-  const handleDelete = async (checkin: Checkin) => {
-    if (!confirm(`Are you sure you want to delete "${checkin.name}"?`)) {
-      return;
+  const loadGuilds = async () => {
+    const guildRes = await api.getGuilds();
+    if (!guildRes.error && guildRes.data) {
+      const guildMap: Record<string, DiscordGuild> = {};
+      guildRes.data.forEach((g) => (guildMap[g.id] = g));
+      setGuilds(guildMap);
+
+      // preload channels for each guild
+      guildRes.data.forEach(async (g) => {
+        const chRes = await api.getChannels(g.id);
+        if (!chRes.error && chRes.data) {
+          setChannels((prev) => ({
+            ...prev,
+            ...Object.fromEntries(chRes.data.map((c) => [c.id, c])),
+          }));
+        }
+      });
     }
+  };
+
+  const handleDelete = async (checkin: Checkin) => {
+    if (!confirm(`Are you sure you want to delete "${checkin.name}"?`)) return;
 
     try {
       const response = await api.deleteCheckin(checkin.id);
-
-      if (response.error) {
-        throw new Error(response.error);
-      }
-
-      toast({
-        title: "Success",
-        description: "Check-in deleted successfully",
-      });
-
+      if (response.error) throw new Error(response.error);
+      toast({ title: "Success", description: "Check-in deleted successfully" });
       loadCheckins();
     } catch (error) {
       toast({
@@ -75,12 +93,11 @@ export const Checkins = () => {
     loadCheckins();
   };
 
-  const formatTime = (time: string) => {
-    return new Date(`1970-01-01T${time}`).toLocaleTimeString([], {
+  const formatTime = (time: string) =>
+    new Date(`1970-01-01T${time}`).toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit",
     });
-  };
 
   if (selectedCheckin) {
     return (
@@ -106,7 +123,7 @@ export const Checkins = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 mt-6  px-4 sm:px-6 lg:px-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -126,15 +143,14 @@ export const Checkins = () => {
 
       {/* Checkins Grid */}
       {isLoading ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {[...Array(6)].map((_, i) => (
+        <div className="grid gap-6 md:grid-cols-2">
+          {[...Array(4)].map((_, i) => (
             <Card key={i} className="bg-card border-border">
               <CardContent className="p-6">
-                <div className="animate-pulse">
-                  <div className="h-4 bg-muted rounded w-3/4 mb-2"></div>
-                  <div className="h-3 bg-muted rounded w-1/2 mb-4"></div>
-                  <div className="h-3 bg-muted rounded w-full mb-2"></div>
-                  <div className="h-3 bg-muted rounded w-2/3"></div>
+                <div className="animate-pulse space-y-3">
+                  <div className="h-5 bg-muted rounded w-3/4"></div>
+                  <div className="h-4 bg-muted rounded w-1/2"></div>
+                  <div className="h-4 bg-muted rounded w-2/3"></div>
                 </div>
               </CardContent>
             </Card>
@@ -160,52 +176,59 @@ export const Checkins = () => {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {checkins.map((checkin) => (
-            <Card
-              key={checkin.id}
-              className="bg-card border-border hover:shadow-medium transition-all duration-200 cursor-pointer group"
-            >
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg text-foreground group-hover:text-primary transition-colors">
-                    {checkin.name}
-                  </CardTitle>
-                  <div className="flex items-center space-x-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setEditingCheckin(checkin);
-                        setShowForm(true);
-                      }}
-                      className="opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      <Edit className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDelete(checkin);
-                      }}
-                      className="opacity-0 group-hover:opacity-100 transition-opacity text-destructive hover:text-destructive"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent
-                className="pt-0"
-                onClick={() => setSelectedCheckin(checkin)}
+        <div className="grid gap-6 md:grid-cols-3">
+          {checkins.map((checkin) => {
+            const channel = channels[checkin.channel_id];
+            const guild = guilds[checkin.guild_id];
+
+            return (
+              <Card
+                key={checkin.id}
+                className="bg-card border-border hover:shadow-md transition cursor-pointer group"
               >
-                <div className="space-y-3">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-lg text-foreground group-hover:text-primary transition-colors">
+                      {checkin.name}
+                    </CardTitle>
+                    <div className="flex items-center space-x-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setEditingCheckin(checkin);
+                          setShowForm(true);
+                        }}
+                        className="opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete(checkin);
+                        }}
+                        className="opacity-0 group-hover:opacity-100 transition-opacity text-destructive hover:text-destructive"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent
+                  className="pt-0 space-y-3"
+                  onClick={() => setSelectedCheckin(checkin)}
+                >
+                  <div className="flex items-center text-sm text-muted-foreground">
+                    <Server className="w-4 h-4 mr-2" />
+                    <span>{guild ? guild.name : checkin.guild_id}</span>
+                  </div>
                   <div className="flex items-center text-sm text-muted-foreground">
                     <Hash className="w-4 h-4 mr-2" />
-                    <span className="font-mono">{checkin.channel_id}</span>
+                    <span>#{channel ? channel.name : checkin.channel_id}</span>
                   </div>
                   <div className="flex items-center text-sm text-muted-foreground">
                     <Clock className="w-4 h-4 mr-2" />
@@ -215,7 +238,11 @@ export const Checkins = () => {
                     <Clock className="w-4 h-4 mr-2" />
                     <span>Post: {formatTime(checkin.post_time)}</span>
                   </div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center text-sm text-muted-foreground">
+                    <Users className="w-4 h-4 mr-2" />
+                    <span>{(checkin as any).users?.length || 0} users</span>
+                  </div>
+                  <div className="flex items-center justify-between pt-2">
                     <Badge variant="secondary" className="text-xs">
                       Active
                     </Badge>
@@ -224,15 +251,10 @@ export const Checkins = () => {
                       {new Date(checkin.created_at).toLocaleDateString()}
                     </span>
                   </div>
-                  {/* inside CardContent of each checkin card */}
-                  <div className="flex items-center text-sm text-muted-foreground">
-                    <Users className="w-4 h-4 mr-2" />
-                    <span>{(checkin as any).users?.length || 0} users</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
     </div>

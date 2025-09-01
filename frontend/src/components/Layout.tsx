@@ -14,7 +14,7 @@ const navigation = [
   { name: "Dashboard", href: "/", icon: BarChart3 },
   { name: "Check-ins", href: "/checkins", icon: Calendar },
   { name: "Users", href: "/users", icon: Users },
-  { name: "Responses", href: "/responses", icon: MessageSquare },
+  // { name: "Responses", href: "/responses", icon: MessageSquare },
 ];
 
 export const Layout = ({ children }: { children: React.ReactNode }) => {
@@ -40,7 +40,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 px-4 py-4 space-y-2">
+          <nav className="flex-1 px-4 py-10 space-y-2">
             {navigation.map((item) => {
               const isActive = location.pathname === item.href;
               return (

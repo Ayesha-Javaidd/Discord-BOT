@@ -1,8 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { api, Checkin, User, Response } from '@/lib/api';
-import { Calendar, Users, MessageSquare, TrendingUp, Activity } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+import { useEffect, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { api, Checkin, User, Response } from "@/lib/api";
+import {
+  Calendar,
+  Users,
+  MessageSquare,
+  TrendingUp,
+  Activity,
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface DashboardStats {
   totalCheckins: number;
@@ -30,7 +36,7 @@ export const Dashboard = () => {
   const loadDashboardData = async () => {
     try {
       setIsLoading(true);
-      
+
       // Load basic stats
       const [checkinsRes, usersRes, responsesRes] = await Promise.all([
         api.getCheckins(),
@@ -39,7 +45,7 @@ export const Dashboard = () => {
       ]);
 
       if (checkinsRes.error || usersRes.error || responsesRes.error) {
-        throw new Error('Failed to load dashboard data');
+        throw new Error("Failed to load dashboard data");
       }
 
       const checkins = checkinsRes.data || [];
@@ -51,9 +57,12 @@ export const Dashboard = () => {
       const totalUsers = users.length;
       const totalResponses = responses.length;
       const activeCheckins = checkins.length; // All checkins are considered active for now
-      
+
       // Calculate response rate (simplified)
-      const responseRate = totalUsers > 0 ? (totalResponses / (totalUsers * totalCheckins)) * 100 : 0;
+      const responseRate =
+        totalUsers > 0
+          ? (totalResponses / (totalUsers * totalCheckins)) * 100
+          : 0;
 
       setStats({
         totalCheckins,
@@ -64,9 +73,9 @@ export const Dashboard = () => {
       });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to load dashboard data',
-        variant: 'destructive',
+        title: "Error",
+        description: "Failed to load dashboard data",
+        variant: "destructive",
       });
     } finally {
       setIsLoading(false);
@@ -75,48 +84,50 @@ export const Dashboard = () => {
 
   const statsCards = [
     {
-      title: 'Total Check-ins',
+      title: "Total Check-ins",
       value: stats.totalCheckins,
       icon: Calendar,
-      color: 'text-primary',
-      bgColor: 'bg-primary/10',
+      color: "text-primary",
+      bgColor: "bg-primary/10",
     },
     {
-      title: 'Total Users',
+      title: "Total Users",
       value: stats.totalUsers,
       icon: Users,
-      color: 'text-accent',
-      bgColor: 'bg-accent/10',
+      color: "text-accent",
+      bgColor: "bg-accent/10",
     },
     {
-      title: 'Total Responses',
+      title: "Total Responses",
       value: stats.totalResponses,
       icon: MessageSquare,
-      color: 'text-success',
-      bgColor: 'bg-success/10',
+      color: "text-success",
+      bgColor: "bg-success/10",
     },
     {
-      title: 'Response Rate',
+      title: "Response Rate",
       value: `${stats.responseRate}%`,
       icon: TrendingUp,
-      color: 'text-warning',
-      bgColor: 'bg-warning/10',
+      color: "text-warning",
+      bgColor: "bg-warning/10",
     },
     {
-      title: 'Active Check-ins',
+      title: "Active Check-ins",
       value: stats.activeCheckins,
       icon: Activity,
-      color: 'text-primary',
-      bgColor: 'bg-primary/10',
+      color: "text-primary",
+      bgColor: "bg-primary/10",
     },
   ];
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-8 mt-6  px-4 sm:px-6 lg:px-4">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
-          <p className="text-muted-foreground mt-2">Overview of your Discord check-in system</p>
+          <p className="text-muted-foreground mt-2">
+            Overview of your Discord check-in system
+          </p>
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {[...Array(5)].map((_, i) => (
@@ -135,22 +146,31 @@ export const Dashboard = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 mt-6  px-4 sm:px-6 lg:px-4">
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
-        <p className="text-muted-foreground mt-2">Overview of your Discord check-in system</p>
+        <p className="text-muted-foreground mt-2">
+          Overview of your Discord check-in system
+        </p>
       </div>
 
       {/* Stats Grid */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {statsCards.map((stat, index) => (
-          <Card key={index} className="bg-card border-border hover:shadow-medium transition-shadow duration-200">
+          <Card
+            key={index}
+            className="bg-card border-border hover:shadow-medium transition-shadow duration-200"
+          >
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">{stat.title}</p>
-                  <p className="text-2xl font-bold text-foreground">{stat.value}</p>
+                  <p className="text-sm font-medium text-muted-foreground">
+                    {stat.title}
+                  </p>
+                  <p className="text-2xl font-bold text-foreground">
+                    {stat.value}
+                  </p>
                 </div>
                 <div className={`p-3 rounded-full ${stat.bgColor}`}>
                   <stat.icon className={`w-5 h-5 ${stat.color}`} />
@@ -169,7 +189,9 @@ export const Dashboard = () => {
         <CardContent>
           <div className="text-center py-8">
             <Activity className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <p className="text-muted-foreground">Activity tracking coming soon...</p>
+            <p className="text-muted-foreground">
+              Activity tracking coming soon...
+            </p>
           </div>
         </CardContent>
       </Card>

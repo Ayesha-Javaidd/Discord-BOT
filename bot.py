@@ -322,11 +322,8 @@ async def debug_guild_info():
             logger.info(f"Member: {member.display_name} ({member.id})")
 
 
-@bot.event
-async def on_ready():
-    logger.info(f"Logged in as {bot.user} (ID: {bot.user.id})")
-    await debug_guild_info()
+# @bot.event
+# async def on_ready():
+#     logger.info(f"Logged in as {bot.user} (ID: {bot.user.id})")
+#     await debug_guild_info()
 
-
-# if __name__ == "__main__":
-#     bot.run(os.getenv("DISCORD_BOT_TOKEN"))

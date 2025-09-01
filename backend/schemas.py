@@ -49,8 +49,10 @@ class CheckinBase(BaseModel):
     schedule_time: time
     post_time: Optional[time]
 
+
 class CheckinCreate(CheckinBase):
-    user_ids: list[int] = []
+    users: list[UserBase] = []   
+
 
 class Checkin(CheckinBase):
     id: int

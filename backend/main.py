@@ -204,11 +204,9 @@ async def run_config(cfg):
     await daily_task_for_config(cfg)
 
 
-
 async def run_post(cfg):
     logger.info(f"Running post-results task: {cfg['name']}")
     await post_results(cfg, clear=True)
-
 
 
 def main_scheduler():
@@ -223,7 +221,7 @@ def main_scheduler():
     end = start + timedelta(hours=1)
 
     for cfg in CONFIGS:
-        # === Schedule START time (asking questions) ===
+       
         if cfg["schedule_time_hour"] is not None:
             scheduled_time = start.replace(
                 hour=cfg["schedule_time_hour"], 
@@ -241,10 +239,6 @@ def main_scheduler():
             else:
                 logger.debug(f"Skipping {cfg['name']} (not in this hour window)")
 
-
-
-
-        
      
         if cfg["post_time_hour"] is not None:
             post_time = start.replace(
@@ -270,7 +264,7 @@ def schedule_hourly_checker():
     scheduler.add_job(
         main_scheduler,
         "cron",
-        minute=0, 
+        minute=20, 
         id="main_hourly_checker",
         replace_existing=True
     )
